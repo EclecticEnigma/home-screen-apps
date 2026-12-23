@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guam Now</title>
+<meta name="theme-color" content="#061222">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Guam Now">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #061222; color: #f2f7ff; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #061222; }
+  #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2fe0c6; color: #061222; }
+</style>
+</head>
+<body>
+<div id="off" role="alert"><div><p>You are offline.<br>Guam Now needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
+<script>
+// Guam Now is a Google Apps Script web app. This page only gives it an icon and a full-screen home-screen app;
+// everything else stays on the Google side.
+var APP = 'https://script.google.com/macros/s/AKfycbzlVwG4dfshTNkDZTzUJsSWacR3YWWWZAmBHIK8ACn-6KsvThr70dhrbRdFDw4XzPD3Sw/exec';
+if (!navigator.onLine) {
+  document.getElementById('off').style.display = 'flex';
+} else {
+  var f = document.createElement('iframe');
+  f.title = "Guam Now";
+  f.src = APP;   // doGet takes no parameters
+  document.body.appendChild(f);
+}
+addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

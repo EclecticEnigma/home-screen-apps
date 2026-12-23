@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I'Mpossible</title>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF6EF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181512">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="I'Mpossible">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #FAF6EF; color: #2B2620; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #FAF6EF; }
+  #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #A8482A; color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { html, body, iframe { background: #181512; color: #F3ECE2; } #off button { background: #E88A63; color: #1E120C; } }
+</style>
+</head>
+<body>
+<div id="off" role="alert"><div><p>You are offline.<br>I&#39;Mpossible needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
+<script>
+// I'Mpossible is a Google Apps Script web app. This page only gives it an icon and a full-screen home-screen app;
+// everything else stays on the Google side.
+var APP = 'https://script.google.com/macros/s/AKfycbz9f-EKj1Rn1LZtmMw40qXvH7L6LG8De_ZRGp1hZbIBJRYWykSsKWNCyNrEeQo7fmbK/exec';
+// The site's pages are ?page=… links. Inside this window they would open the browser (the site uses <base target="_top">),
+// so the site says hello first, and once this page answers, its links ask here to switch the frame instead.
+var PAGES = ['home', 'about', 'bakery', 'art', 'plants', 'admin'];
+function src(page) { return APP + (PAGES.indexOf(page) > 0 ? '?page=' + page : ''); }
+addEventListener('message', function (e) {
+  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.source) return;
+  if (e.data === 'home-screen:ask') e.source.postMessage('home-screen:yes', e.origin);
+  else if (e.data && PAGES.indexOf(e.data['home-screen:page']) >= 0) {
+    var f = document.querySelector('iframe');
+    if (f) f.src = src(e.data['home-screen:page']);
+  }
+});
+if (!navigator.onLine) {
+  document.getElementById('off').style.display = 'flex';
+} else {
+  var f = document.createElement('iframe');
+  f.title = "I'Mpossible";
+  f.allow = 'clipboard-write; web-share';
+  f.src = src(new URLSearchParams(location.search).get('page'));
+  document.body.appendChild(f);
+}
+addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
