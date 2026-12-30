@@ -1,7 +1,7 @@
 // Keeps the home-screen shell (this page and its icons) so the app opens even offline and shows a clear
 // "You are offline" message. The app itself comes from Google and is never cached here.
 // Every home-screen app shares one site, so this one only ever touches caches named "hs-budget-…".
-var PREFIX = 'hs-budget-', CACHE = PREFIX + 'v1';
+var PREFIX = 'hs-budget-', CACHE = PREFIX + 'v2';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
