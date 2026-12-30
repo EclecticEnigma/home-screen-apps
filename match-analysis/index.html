@@ -18,12 +18,45 @@
   html, body { margin: 0; height: 100%; background: #F5F2E9; color: #1B241E; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #F5F2E9; }
   #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
-  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #1B6B47; color: #FBFAF3; }
-  @media (prefers-color-scheme: dark) { html, body, iframe { background: #12160F; color: #ECEEE5; } #off button { background: #4EAD7C; color: #0A1210; } }
+  #off button, #skel button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #1B6B47; color: #FBFAF3; }
+  /* Loading skeleton: same shapes as the 90-Minute Read home screen (header, tabs, cards), so the real app lands in place. */
+  #skel { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #F5F2E9; color: #1B241E; padding-top: env(safe-area-inset-top); box-sizing: border-box; transition: opacity .25s ease-out; }
+  #skel.done { opacity: 0; pointer-events: none; }
+  #skel .wrap { max-width: 860px; margin: 0 auto; padding: 10px 14px 0; box-sizing: border-box; }
+  #skel .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 8px; }
+  #skel .top .r { display: flex; align-items: center; gap: 8px; }
+  #skel .b { background: rgba(27,36,30,.08); border-radius: 12px; animation: pulse 1.4s ease-in-out infinite alternate; }
+  #skel .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #skel .brand img { width: 36px; height: 36px; border-radius: 9px; flex: 0 0 auto; }
+  #skel .eyebrow { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #1B6B47; }
+  #skel .ttl { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; }
+  #skel .pill { width: 84px; height: 26px; border-radius: 999px; }
+  @media (max-width: 500px) { #skel .pill { display: none; } }
+  #skel .btn { width: 40px; height: 40px; }
+  #skel .tabs { display: flex; gap: 6px; padding: 8px 0; border-bottom: 1px solid #DCD5C1; overflow: hidden; }
+  #skel .tabs .b { flex: 0 0 auto; width: 104px; height: 40px; }
+  #skel .card { background: #FFFFFF; border: 1px solid #DCD5C1; border-radius: 18px; padding: 14px 16px; margin-top: 12px; }
+  #skel .h { width: 140px; height: 20px; border-radius: 6px; }
+  #skel .f { height: 40px; margin-top: 12px; }
+  #skel .go { width: 160px; height: 40px; margin-top: 12px; }
+  #skel .row { height: 44px; margin-top: 10px; }
+  #skel .say { position: absolute; left: 14px; right: 14px; bottom: 14px; margin: 0; padding: 12px; border-radius: 16px; background: #F5F2E9; color: #5C6A60; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  @keyframes pulse { to { opacity: .45; } }
+  @media (prefers-color-scheme: dark) { html, body, iframe { background: #12160F; color: #ECEEE5; } #off button, #skel button { background: #4EAD7C; color: #0A1210; } #skel { background: #12160F; color: #ECEEE5; } #skel .b { background: rgba(236,238,229,.1); } #skel .tabs { border-color: #333F30; } #skel .card { background: #1B211A; border-color: #333F30; } #skel .say { background: #12160F; color: #A2AC9C; } #skel .eyebrow { color: #4EAD7C; } }
+  @media (prefers-reduced-motion: reduce) { #skel .b { animation: none; } #skel { transition: none; } }
 </style>
 </head>
 <body>
 <div id="off" role="alert"><div><p>You are offline.<br>90-Minute Read needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
+<div id="skel" role="status" hidden>
+  <div class="wrap">
+    <div class="top"><div class="brand"><img src="icon-192.png" alt=""><div><p class="eyebrow">Match analysis</p><p class="ttl">The 90-Minute Read</p></div></div><div class="r"><div class="b pill"></div><div class="b btn"></div></div></div>
+    <div class="tabs"><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div></div>
+    <div class="card"><div class="b h"></div><div class="b f"></div><div class="b f"></div><div class="b go"></div></div>
+    <div class="card"><div class="b h"></div><div class="b row"></div><div class="b row"></div><div class="b row"></div></div>
+  </div>
+  <p class="say"><span>Loading…</span><button type="button" hidden onclick="location.reload()">Try again</button></p>
+</div>
 <script>
 // 90-Minute Read is a Google Apps Script web app. This page only gives it an icon and a full-screen home-screen app;
 // everything else stays on the Google side.
@@ -35,6 +68,14 @@ if (!navigator.onLine) {
   f.title = "90-Minute Read";
   f.allow = 'clipboard-write';
   f.src = APP;   // doGet takes no parameters
+  var skel = document.getElementById('skel'), say = skel.querySelector('.say');
+  var hide = function () { skel.classList.add('done'); setTimeout(function () { skel.hidden = true; }, 300); };
+  skel.hidden = false;
+  // Slow internet: keep the skeleton (never a white screen), say so after 10 s and offer a reload after 25 s.
+  var slow = [setTimeout(function () { say.firstChild.textContent = 'Slow internet. Still loading…'; }, 10000),
+              setTimeout(function () { say.lastChild.hidden = false; }, 25000)];
+  // shortcut: Google's frame reports "load" 0.4 to 0.8 s before the app paints, so wait 1.5 s more; if a slow phone still flashes white, have the app post a "ready" message
+  f.onload = function () { slow.forEach(clearTimeout); setTimeout(hide, 1500); };
   document.body.appendChild(f);
 }
 addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });

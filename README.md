@@ -27,4 +27,6 @@ Open the app's folder address (for example `.../home-screen-apps/budget/`), then
 - The Bakery site talks to `bakery/index.html` with `postMessage` so its own page links stay in the app window.
 - Each service worker only touches caches named `hs-<folder>-…`, because all GitHub Pages sites of one account
   share one origin. To push a new shell version, bump `v1` in that folder's `sw.js`.
+- Each page opens from its saved copy at once and fetches the new one in the background, so a new version of a
+  page shows the second time it is opened.
 - Links to other sites (news, Google Drive, FlightAware and so on) still open the browser.

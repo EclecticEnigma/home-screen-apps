@@ -18,12 +18,84 @@
   html, body { margin: 0; height: 100%; background: #FAF6EF; color: #2B2620; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #FAF6EF; }
   #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
-  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #A8482A; color: #FFFFFF; }
-  @media (prefers-color-scheme: dark) { html, body, iframe { background: #181512; color: #F3ECE2; } #off button { background: #E88A63; color: #1E120C; } }
+  #off button, #skel button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #A8482A; color: #FFFFFF; }
+  /* Loading skeleton: same shapes as the I'Mpossible home page (header, hero, three doors, values), so the real site lands in place. */
+  #skel { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #FAF6EF; color: #2B2620; padding-top: env(safe-area-inset-top); box-sizing: border-box; transition: opacity .25s ease-out; }
+  #skel.done { opacity: 0; pointer-events: none; }
+  #skel .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #skel .head { border-bottom: 1px solid #E8DFD2; padding: 8px 0 5px; }
+  #skel .head .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  #skel .brand { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 31px; color: #A8482A; }
+  #skel .nav { display: flex; gap: 2px; width: 100%; }
+  #skel .nav .b { height: 38px; border-radius: 999px; flex: none; }
+  #skel .hero { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; padding-top: 36px; padding-bottom: 18px; }
+  #skel h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(36px, 7vw, 60px); line-height: 1.05; color: #A8482A; }
+  #skel .tag { display: block; height: 44px; width: min(88%, 460px); margin-top: 10px; }
+  #skel .btns { display: flex; gap: 8px; margin-top: 18px; }
+  #skel .btns .b { height: 46px; width: 140px; border-radius: 999px; }
+  #skel .brand img { width: 30px; height: 30px; border-radius: 8px; margin-right: 8px; vertical-align: -7px; }
+  #skel .b.portrait { order: -1; width: 112px; aspect-ratio: 1; border-radius: 999px; }
+  #skel .doors { display: grid; gap: 18px; padding-top: 22px; }
+  #skel .door { background: #FFFFFF; border: 1px solid #E8DFD2; border-top: 6px solid rgba(43,38,32,.09); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(43,38,32,.05), 0 10px 30px rgba(43,38,32,.07); }
+  #skel .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; aspect-ratio: 3 / 1.4; background: #E8DFD2; }
+  #skel .strip .b { border-radius: 0; height: 100%; }
+  #skel .body { display: grid; gap: 10px; padding: 16px 18px 18px; }
+  #skel .body .t { height: 30px; width: 62%; }
+  #skel .body .p { height: 18px; width: 86%; }
+  #skel .body .s { height: 16px; width: 48%; }
+  #skel .values { display: grid; gap: 14px; padding-top: 22px; }
+  #skel .values .b { height: 84px; border-radius: 16px; }
+  #skel .story { margin-top: 22px; height: 150px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E8DFD2; }
+  #skel .b { background: rgba(43,38,32,.09); border-radius: 14px; animation: pulse 1.4s ease-in-out infinite alternate; }
+  /* The status line sits over the bottom of the page, so it has its own solid box. */
+  #skel .say { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2; margin: 0; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; color: #6F665B; background: #FFFFFF; border: 1px solid #E8DFD2; border-radius: 16px; box-shadow: 0 10px 30px rgba(43,38,32,.12); }
+  @media (min-width: 761px) {
+    #skel .head .wrap { flex-wrap: nowrap; padding-block: 10px; }
+    #skel .head { padding: 0; }
+    #skel .nav { width: auto; }
+    #skel .nav .b { height: 38px; }
+    #skel .hero { grid-template-columns: 1fr auto; }
+    #skel .b.portrait { order: 0; width: 200px; }
+    #skel .tag { height: 26px; width: 560px; max-width: 100%; }
+    #skel .doors { grid-template-columns: repeat(3, 1fr); }
+    #skel .values { grid-template-columns: repeat(3, 1fr); }
+    #skel .values .b { height: 110px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    html, body, iframe { background: #181512; color: #F3ECE2; }
+    #off button, #skel button { background: #E88A63; color: #1E120C; }
+    #skel { background: #181512; color: #F3ECE2; }
+    #skel .head { border-bottom-color: #3A332B; }
+    #skel .brand, #skel h1 { color: #E88A63; }
+    #skel .door { background: #221E1A; border-color: #3A332B; border-top-color: rgba(243,236,226,.1); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+    #skel .strip { background: #3A332B; }
+    #skel .story { background: #221E1A; border-color: #3A332B; }
+    #skel .b { background: rgba(243,236,226,.1); }
+    #skel .say { color: #B8AC9C; background: #221E1A; border-color: #3A332B; }
+  }
+  @keyframes pulse { to { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { #skel .b { animation: none; } #skel { transition: none; } }
 </style>
 </head>
 <body>
 <div id="off" role="alert"><div><p>You are offline.<br>I&#39;Mpossible needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
+<div id="skel" role="status" hidden>
+  <header class="head"><div class="wrap"><span class="brand"><img src="icon-192.png" alt="">I&#39;Mpossible</span><nav class="nav"><span class="b" style="width:66px"></span><span class="b" style="width:74px"></span><span class="b" style="width:52px"></span><span class="b" style="width:70px"></span><span class="b" style="width:70px"></span></nav></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div><h1>I&#39;Mpossible</h1><span class="b tag"></span><div class="btns"><span class="b"></span><span class="b" style="width:150px"></span></div></div>
+      <div class="b portrait"></div>
+    </section>
+    <section class="doors">
+      <div class="door"><div class="strip"><span class="b"></span><span class="b"></span><span class="b"></span></div><div class="body"><span class="b t"></span><span class="b p"></span><span class="b s"></span><span class="b s" style="width:36%"></span></div></div>
+      <div class="door"><div class="strip"><span class="b"></span><span class="b"></span><span class="b"></span></div><div class="body"><span class="b t"></span><span class="b p"></span><span class="b s"></span><span class="b s" style="width:36%"></span></div></div>
+      <div class="door"><div class="strip"><span class="b"></span><span class="b"></span><span class="b"></span></div><div class="body"><span class="b t"></span><span class="b p"></span><span class="b s"></span><span class="b s" style="width:36%"></span></div></div>
+    </section>
+    <section class="values"><span class="b"></span><span class="b"></span><span class="b"></span></section>
+    <section class="story"></section>
+  </main>
+  <p class="say"><span>Loading I&#39;Mpossible…</span><button type="button" hidden onclick="location.reload()">Try again</button></p>
+</div>
 <script>
 // I'Mpossible is a Google Apps Script web app. This page only gives it an icon and a full-screen home-screen app;
 // everything else stays on the Google side.
@@ -47,6 +119,15 @@ if (!navigator.onLine) {
   f.title = "I'Mpossible";
   f.allow = 'clipboard-write; web-share';
   f.src = src(new URLSearchParams(location.search).get('page'));
+  var skel = document.getElementById('skel'), say = skel.querySelector('.say');
+  var hide = function () { skel.classList.add('done'); setTimeout(function () { skel.hidden = true; }, 300); };
+  skel.hidden = false;
+  // Slow internet: keep the skeleton (never a white screen), say so after 10 s and offer a reload after 25 s.
+  var slow = [setTimeout(function () { say.firstChild.textContent = 'Slow internet. Still loading…'; }, 10000),
+              setTimeout(function () { say.lastChild.hidden = false; }, 25000)];
+  // Only the first load shows the skeleton: later loads (the site's page switches) fire onload again and just call hide, which is harmless.
+  // shortcut: Google's frame reports "load" 0.4 to 0.8 s before the app paints, so wait 1.5 s more; if a slow phone still flashes white, have the app post a "ready" message
+  f.onload = function () { slow.forEach(clearTimeout); setTimeout(hide, 1500); };
   document.body.appendChild(f);
 }
 addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });

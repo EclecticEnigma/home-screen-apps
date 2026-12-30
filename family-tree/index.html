@@ -20,7 +20,7 @@
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: var(--bg); }
   #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
-  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
+  #off button, #skel button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
   /* Loading skeleton: same shapes as the tree screen (search bar, tool row, parents above a couple), so the real app lands in place. */
   #skel { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: var(--bg); padding-top: env(safe-area-inset-top); transition: opacity .25s ease-out; }
   #skel[hidden] { display: none; }
@@ -57,7 +57,7 @@
   <div class="tools"><div class="b t1"></div><div class="b t2"></div></div>
   <div class="tree"><svg viewBox="0 0 340 176" aria-hidden="true"><path d="M150 29h40M170 29v60M75 118V104q0-15 15-15h160q15 0 15 15v14"/></svg>
     <div class="card" style="left:0px;top:0px"><div class="b"></div><div class="b"></div></div><div class="card" style="left:190px;top:0px"><div class="b"></div><div class="b"></div></div><div class="card" style="left:0px;top:118px"><div class="b"></div><div class="b"></div></div><div class="card" style="left:190px;top:118px"><div class="b"></div><div class="b"></div></div></div>
-  <p class="say">Opening the family tree…</p>
+  <p class="say"><span>Opening the family tree…</span><br><button type="button" hidden onclick="location.reload()">Try again</button></p>
   <div class="tabs"><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div></div>
 </div>
 <script>
@@ -72,12 +72,14 @@ if (!navigator.onLine) {
   f.allow = 'clipboard-write';
   var p = new URLSearchParams(location.search).get('p');   // a person, from a shared ?p= link
   f.src = APP + (p && /^[a-z0-9]{1,40}$/i.test(p) ? '?p=' + p : '');
-  var skel = document.getElementById('skel');
+  var skel = document.getElementById('skel'), say = skel.querySelector('.say');
   var hide = function () { skel.classList.add('done'); setTimeout(function () { skel.hidden = true; }, 300); };
   skel.hidden = false;
+  // Slow internet: keep the skeleton (never a white screen), say so after 10 s and offer a reload after 25 s.
+  var slow = [setTimeout(function () { say.firstChild.textContent = 'Slow internet. Still loading…'; }, 10000),
+              setTimeout(function () { say.lastChild.hidden = false; }, 25000)];
   // shortcut: Google's frame reports "load" a little before the app paints, so wait 1.5 s more; if a slow phone still flashes white, have the app post a "ready" message
-  f.onload = function () { setTimeout(hide, 1500); };
-  setTimeout(hide, 25000);   // never trap the user behind the skeleton
+  f.onload = function () { slow.forEach(clearTimeout); setTimeout(hide, 1500); };
   document.body.appendChild(f);
 }
 addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });

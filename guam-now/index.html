@@ -17,7 +17,7 @@
   html, body { margin: 0; height: 100%; background: #061222; color: #f2f7ff; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #061222; }
   #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
-  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2fe0c6; color: #061222; }
+  #off button, #skel button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2fe0c6; color: #061222; }
   /* Loading skeleton: same shapes as the Guam Now screen, so the real app lands in place. */
   #skel { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #061222; padding-top: env(safe-area-inset-top); transition: opacity .25s ease-out; }
   #skel.done { opacity: 0; pointer-events: none; }
@@ -28,7 +28,7 @@
   #skel .btn { width: 38px; height: 38px; }
   #skel .map { position: relative; max-width: 1148px; height: min(620px, 72vh); margin: 14px auto 0; width: calc(100% - 32px); box-sizing: border-box; border: 1px solid rgba(255,255,255,.1); border-radius: 26px; background: rgba(255,255,255,.04); }
   #skel .map .b { position: absolute; top: 12px; height: 48px; }
-  #skel .map p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #9db0c8; }
+  #skel .map p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; color: #9db0c8; }
   #skel .tabs { display: none; }
   @media (max-width: 760px) { #skel .tabs { display: block; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 50px; border-radius: 18px; } }
   @keyframes pulse { to { opacity: .45; } }
@@ -39,7 +39,7 @@
 <div id="off" role="alert"><div><p>You are offline.<br>Guam Now needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
 <div id="skel" role="status" hidden>
   <div class="top"><img src="icon-192.png" alt=""><span>Guam Now</span><div class="b btn"></div><div class="b btn"></div></div>
-  <div class="map"><div class="b" style="left:10px;width:45%"></div><div class="b" style="right:10px;width:28%"></div><p>Loading Guam Now…</p></div>
+  <div class="map"><div class="b" style="left:10px;width:45%"></div><div class="b" style="right:10px;width:28%"></div><p class="say"><span>Loading Guam Now…</span><button type="button" hidden onclick="location.reload()">Try again</button></p></div>
   <div class="b tabs"></div>
 </div>
 <script>
@@ -52,12 +52,14 @@ if (!navigator.onLine) {
   var f = document.createElement('iframe');
   f.title = "Guam Now";
   f.src = APP;   // doGet takes no parameters
-  var skel = document.getElementById('skel');
+  var skel = document.getElementById('skel'), say = skel.querySelector('.say');
   var hide = function () { skel.classList.add('done'); setTimeout(function () { skel.hidden = true; }, 300); };
   skel.hidden = false;
+  // Slow internet: keep the skeleton (never a white screen), say so after 10 s and offer a reload after 25 s.
+  var slow = [setTimeout(function () { say.firstChild.textContent = 'Slow internet. Still loading…'; }, 10000),
+              setTimeout(function () { say.lastChild.hidden = false; }, 25000)];
   // shortcut: Google's frame reports "load" 0.4 to 0.8 s before the app paints, so wait 1.5 s more; if a slow phone still flashes white, have the app post a "ready" message
-  f.onload = function () { setTimeout(hide, 1500); };
-  setTimeout(hide, 25000);   // never trap the user behind the skeleton
+  f.onload = function () { slow.forEach(clearTimeout); setTimeout(hide, 1500); };
   document.body.appendChild(f);
 }
 addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });
