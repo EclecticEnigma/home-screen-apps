@@ -18,10 +18,30 @@
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #061222; }
   #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
   #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2fe0c6; color: #061222; }
+  /* Loading skeleton: same shapes as the Guam Now screen, so the real app lands in place. */
+  #skel { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #061222; padding-top: env(safe-area-inset-top); transition: opacity .25s ease-out; }
+  #skel.done { opacity: 0; pointer-events: none; }
+  #skel .top { display: flex; align-items: center; gap: 10px; height: 63px; padding: 0 16px; box-sizing: border-box; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  #skel .top img { width: 34px; height: 34px; border-radius: 9px; margin-right: auto; }
+  #skel .top img + span { position: absolute; left: 60px; }
+  #skel .b { background: rgba(255,255,255,.09); border-radius: 14px; animation: pulse 1.4s ease-in-out infinite alternate; }
+  #skel .btn { width: 38px; height: 38px; }
+  #skel .map { position: relative; max-width: 1148px; height: min(620px, 72vh); margin: 14px auto 0; width: calc(100% - 32px); box-sizing: border-box; border: 1px solid rgba(255,255,255,.1); border-radius: 26px; background: rgba(255,255,255,.04); }
+  #skel .map .b { position: absolute; top: 12px; height: 48px; }
+  #skel .map p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #9db0c8; }
+  #skel .tabs { display: none; }
+  @media (max-width: 760px) { #skel .tabs { display: block; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 50px; border-radius: 18px; } }
+  @keyframes pulse { to { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { #skel .b { animation: none; } #skel { transition: none; } }
 </style>
 </head>
 <body>
 <div id="off" role="alert"><div><p>You are offline.<br>Guam Now needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
+<div id="skel" role="status" hidden>
+  <div class="top"><img src="icon-192.png" alt=""><span>Guam Now</span><div class="b btn"></div><div class="b btn"></div></div>
+  <div class="map"><div class="b" style="left:10px;width:45%"></div><div class="b" style="right:10px;width:28%"></div><p>Loading Guam Now…</p></div>
+  <div class="b tabs"></div>
+</div>
 <script>
 // Guam Now is a Google Apps Script web app. This page only gives it an icon and a full-screen home-screen app;
 // everything else stays on the Google side.
@@ -32,6 +52,12 @@ if (!navigator.onLine) {
   var f = document.createElement('iframe');
   f.title = "Guam Now";
   f.src = APP;   // doGet takes no parameters
+  var skel = document.getElementById('skel');
+  var hide = function () { skel.classList.add('done'); setTimeout(function () { skel.hidden = true; }, 300); };
+  skel.hidden = false;
+  // shortcut: Google's frame reports "load" 0.4 to 0.8 s before the app paints, so wait 1.5 s more; if a slow phone still flashes white, have the app post a "ready" message
+  f.onload = function () { setTimeout(hide, 1500); };
+  setTimeout(hide, 25000);   // never trap the user behind the skeleton
   document.body.appendChild(f);
 }
 addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });
