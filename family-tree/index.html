@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Family Tree</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3ee">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12141b">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10292d">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,15 +15,51 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-  html, body { margin: 0; height: 100%; background: #f6f3ee; color: #1f2430; font: 16px/1.4 system-ui, -apple-system, sans-serif; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #f6f3ee; }
+  :root { --bg: #f3f7f7; --surface: #ffffff; --bone: #dfe9ea; --ink: #0b3236; --ink2: #3d5c60; --border: #d2dfe0; --line: #86a5a8; --accent: #c2380f; --on-accent: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a1c1f; --surface: #10292d; --bone: #1d4046; --ink: #e7f2f1; --ink2: #a9c4c3; --border: #24474c; --line: #56797d; --accent: #ff7a4a; --on-accent: #1d0a03; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: var(--bg); }
   #off { display: none; height: 100%; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
-  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #7c5cff; color: #ffffff; }
-  @media (prefers-color-scheme: dark) { html, body, iframe { background: #12141b; color: #eef0f6; } #off button { background: #7c5cff; color: #ffffff; } }
+  #off button { font: inherit; margin-top: 12px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
+  /* Loading skeleton: same shapes as the tree screen (search bar, tool row, parents above a couple), so the real app lands in place. */
+  #skel { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: var(--bg); padding-top: env(safe-area-inset-top); transition: opacity .25s ease-out; }
+  #skel[hidden] { display: none; }
+  #skel.done { opacity: 0; pointer-events: none; }
+  #skel .b { background: var(--bone); border-radius: 12px; animation: pulse 1.4s ease-in-out infinite alternate; }
+  #skel .top, #skel .tools { display: flex; align-items: center; gap: 12px; padding: 0 12px; box-sizing: border-box; background: var(--surface); border-bottom: 1px solid var(--border); }
+  #skel .top { height: 60px; } #skel .tools { height: 58px; background: none; }
+  #skel .mark { width: 38px; height: 38px; flex: none; }
+  #skel .crown { fill: var(--accent); } #skel .trunk { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+  #skel .name { display: none; font: 600 20px/1.2 Georgia, serif; }
+  #skel .find { flex: 1; height: 42px; } #skel .menu { width: 40px; height: 40px; }
+  #skel .t1 { width: 148px; height: 42px; } #skel .t2 { width: 200px; height: 42px; }
+  #skel .tree { position: absolute; left: 50%; top: 50%; width: 340px; height: 176px; margin: -88px 0 0 -170px; }
+  #skel .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--line); stroke-width: 1.5; }
+  #skel .card { position: absolute; width: 150px; height: 58px; display: flex; align-items: center; gap: 10px; padding: 0 9px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  #skel .card .b:first-child { width: 38px; height: 38px; border-radius: 50%; flex: none; }
+  #skel .card .b:last-child { flex: 1; height: 12px; border-radius: 6px; }
+  #skel .say { position: absolute; left: 0; right: 0; top: calc(50% + 112px); margin: 0; text-align: center; color: var(--ink2); }
+  #skel .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; justify-content: space-around; align-items: center; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  #skel .tabs .b { width: 44px; height: 30px; }
+  @media (min-width: 761px) {
+    #skel .tabs { display: none; } #skel .name { display: block; } #skel .top { padding: 0 16px; } #skel .find { max-width: 300px; margin-left: auto; }
+    #skel .tree { transform: scale(1.35); } #skel .say { top: calc(50% + 150px); }
+  }
+  @media (max-height: 420px) { #skel .say, #skel .tabs { display: none; } }
+  @keyframes pulse { to { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { #skel .b { animation: none; } #skel { transition: none; } }
 </style>
 </head>
 <body>
 <div id="off" role="alert"><div><p>You are offline.<br>Our Family Tree needs the internet.</p><button type="button" onclick="location.reload()">Try again</button></div></div>
+<div id="skel" role="status" hidden>
+  <div class="top"><svg class="mark" viewBox="0 0 84 84" aria-hidden="true"><path class="trunk" d="M42 78V42M42 52l-12-9M42 48l11-8"/><path class="crown" d="M8 38c4-14 18-22 34-22s30 8 34 22c-9 6-59 6-68 0z"/></svg><span class="name">Our Family Tree</span><div class="b find"></div><div class="b menu"></div></div>
+  <div class="tools"><div class="b t1"></div><div class="b t2"></div></div>
+  <div class="tree"><svg viewBox="0 0 340 176" aria-hidden="true"><path d="M150 29h40M170 29v60M75 118V104q0-15 15-15h160q15 0 15 15v14"/></svg>
+    <div class="card" style="left:0px;top:0px"><div class="b"></div><div class="b"></div></div><div class="card" style="left:190px;top:0px"><div class="b"></div><div class="b"></div></div><div class="card" style="left:0px;top:118px"><div class="b"></div><div class="b"></div></div><div class="card" style="left:190px;top:118px"><div class="b"></div><div class="b"></div></div></div>
+  <p class="say">Opening the family tree…</p>
+  <div class="tabs"><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div></div>
+</div>
 <script>
 // Our Family Tree is a Google Apps Script web app. This page only gives it an icon and a full-screen home-screen app;
 // everything else stays on the Google side.
@@ -36,6 +72,12 @@ if (!navigator.onLine) {
   f.allow = 'clipboard-write';
   var p = new URLSearchParams(location.search).get('p');   // a person, from a shared ?p= link
   f.src = APP + (p && /^[a-z0-9]{1,40}$/i.test(p) ? '?p=' + p : '');
+  var skel = document.getElementById('skel');
+  var hide = function () { skel.classList.add('done'); setTimeout(function () { skel.hidden = true; }, 300); };
+  skel.hidden = false;
+  // shortcut: Google's frame reports "load" a little before the app paints, so wait 1.5 s more; if a slow phone still flashes white, have the app post a "ready" message
+  f.onload = function () { setTimeout(hide, 1500); };
+  setTimeout(hide, 25000);   // never trap the user behind the skeleton
   document.body.appendChild(f);
 }
 addEventListener('online', function () { if (!document.querySelector('iframe')) location.reload(); });
